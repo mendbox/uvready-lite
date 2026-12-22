@@ -5,6 +5,7 @@ import textwrap
 
 from bpy.types import Panel
 
+from . import feedback
 from . import const
 
 
@@ -24,6 +25,7 @@ class UVREADYLITE_PT_main(Panel):
     bl_region_type = 'UI'
     bl_category = const.TAB
 
+    @feedback.below
     def draw(self, context):
         col = self.layout.column()
         if context.mode != 'OBJECT':
