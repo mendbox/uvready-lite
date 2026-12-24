@@ -185,7 +185,7 @@ def run_all():
     ui = sys.modules[MOD + ".ui"]
 
     # ------------------------------------------------------------------------------------------ identity
-    check("extension id, version, names", const.ADDON_ID == LITE_ID and const.VERSION == "1.0.1" and
+    check("extension id, version, names", const.ADDON_ID == LITE_ID and const.VERSION == "1.0.2" and
           const.STORE_NAME == "UVReady Lite - One Click Auto UV Unwrap (Free)" and const.ADDON_NAME == "UVReady Lite"
           and const.TAB == "UVReady Lite", "%s %s %s" % (const.ADDON_ID, const.VERSION, const.STORE_NAME))
     man = open(os.path.join(os.path.dirname(const.__file__), "blender_manifest.toml"), encoding="utf-8").read()
@@ -213,7 +213,8 @@ def run_all():
     check("panel: Auto UV button, no settings to change", "uvready_lite.unwrap" in opers and props == [], str(props))
     check("panel: fixed settings line and the Lite note", "margin 4 px on 2048" in labels and
           "Lite unwraps one object per click" in labels and "texel density" in labels, labels[:240])
-    check("panel: Get the full version opens the Gumroad page", "wm.url_open" in opers and url and url[0].url == FULL_URL)
+    check("panel: full-version button opens the offer popup, not a direct link",
+          "uvready_lite.full_only" in opers and not any(r.url == FULL_URL for r in url))
     narrow = draw_panel(ui, width=200)
     check("panel: long lines wrapped in a narrow sidebar", all(len(t) <= 30 for k, t in narrow if k == "label" and t and not t.startswith("One object"))
           and len([1 for k, t in narrow if k == "label"]) > len([1 for k, t in log if k == "label"]))
