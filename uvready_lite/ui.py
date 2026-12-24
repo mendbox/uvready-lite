@@ -5,7 +5,7 @@ import textwrap
 
 from bpy.types import Panel
 
-from . import feedback
+from . import feedback, upsell
 from . import const
 
 
@@ -31,11 +31,12 @@ class UVREADYLITE_PT_main(Panel):
         if context.mode != 'OBJECT':
             col.label(text="Switch to Object Mode", icon='INFO')
         col.operator(const.OPERATOR + ".unwrap", icon='UV')
-        col.label(text="One object, margin %d px on %d, new UV map" % (const.LITE_MARGIN, const.LITE_TEX),
-                  icon="SETTINGS")
+        col.label(text="One object, new UV map", icon="PREFERENCES")
+        col.label(text="margin %d px on %d" % (const.LITE_MARGIN, const.LITE_TEX), icon="BLANK1")
+        upsell.draw_locked(self.layout, "Batch", "UV_DATA", ("Unwrap Several Objects", "Match Texel Density",))
         box = self.layout.box()
         wrapped(box, context, const.LITE_LINE, "INFO", inset=100)
-        box.operator("wm.url_open", text="Get the full version", icon="URL").url = const.FULL_URL
+        upsell.draw_full(box)
         raw = getattr(context.scene, const.RESULT, "")
         try:
             rep = json.loads(raw) if raw else None
