@@ -12,7 +12,7 @@ UVReady Lite is a free, open-source Blender add-on that unwraps a mesh with one 
 
 [Download the latest release](https://github.com/mendbox/uvready-lite/releases/latest)
 
-**Get the full UVReady: unwrap all selected objects at once with one texel density, plus margin, texture size, rotate-to-axes and replace-UV-map settings → [Gumroad](https://mendbox.gumroad.com/l/uvready)**
+**Get the full UVReady: unwrap all selected objects at once with one texel density, plus margin, texture size, rotate-to-axes and replace-UV-map settings, a shared atlas, keeping your seam marks and fixing flipped normals → [Gumroad](https://mendbox.gumroad.com/l/uvready)**
 
 ## What Lite does
 
@@ -31,7 +31,7 @@ UVReady Lite is a free, open-source Blender add-on that unwraps a mesh with one 
 ![UVReady against Blender Smart UV Project: far fewer islands](docs/media/uvready-vs-smartuv.webp)
 *On our 10 test meshes UVReady gives a median of 55 islands where Smart UV Project (66 degrees) gives 480. The result box shows the island count and the stretch (low, medium or high) after every run.*
 
-### No flipped faces
+### Flipped faces repaired
 
 ![Blender UV unwrap without flipped faces](docs/media/uvready-noflips.webp)
 *Flipped UV faces are repaired: 0 flipped faces on all 12 of our test meshes and on real 3D scans.*
