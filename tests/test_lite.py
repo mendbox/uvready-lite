@@ -185,7 +185,7 @@ def run_all():
     ui = sys.modules[MOD + ".ui"]
 
     # ------------------------------------------------------------------------------------------ identity
-    check("extension id, version, names", const.ADDON_ID == LITE_ID and const.VERSION == "1.0.2" and
+    check("extension id, version, names", const.ADDON_ID == LITE_ID and const.VERSION == "1.0.3" and
           const.STORE_NAME == "UVReady Lite - One Click Auto UV Unwrap (Free)" and const.ADDON_NAME == "UVReady Lite"
           and const.TAB == "UVReady Lite", "%s %s %s" % (const.ADDON_ID, const.VERSION, const.STORE_NAME))
     man = open(os.path.join(os.path.dirname(const.__file__), "blender_manifest.toml"), encoding="utf-8").read()
@@ -358,6 +358,41 @@ def run_all():
     check("over 200,000 faces: skipped (also with the constant raised), message names the full version", r["objects"] == 0 and len(big.data.uv_layers) <= 1
           and any("over the Lite limit of 200000" in x and "full version" in x for x in r["messages"]),
           "%d faces %s" % (len(big.data.polygons), r["messages"]))
+
+    # ------------------------------------------------------------------------------------------ safety of the data
+    core = reset()
+    ob = sphere("Safe", sub=3)
+    ob.data.uv_layers.new(name="UVMap")
+    me = ob.data
+    low = [v.co.z < 0 for v in me.vertices]
+    for v in me.vertices:
+        v.hide = low[v.index]
+    for e in me.edges:
+        e.hide = any(low[i] for i in e.vertices)
+    for p in me.polygons:
+        p.hide = any(low[i] for i in p.vertices)
+    hide = [p.hide for p in me.polygons]
+    select([ob])
+    r = core.run(bpy.context)
+    check("render map stays the old one, with a hint", [l.name for l in ob.data.uv_layers if l.active_render] == ["UVMap"]
+          and any('still renders with "UVMap"' in x for x in r["messages"]), str(r["messages"]))
+    check("hidden faces stay hidden", [p.hide for p in ob.data.polygons] == hide and any(hide))
+    quality(ob, "half-hidden sphere")
+    auto = sys.modules[MOD + ".pipeline.autouv"]
+    real = auto._unwrap
+
+    def boom(method):
+        raise RuntimeError("test failure inside the unwrap")
+
+    auto._unwrap = boom
+    try:
+        core.run(bpy.context)
+    except RuntimeError:
+        pass
+    finally:
+        auto._unwrap = real
+    check("error: back in Object Mode, hidden faces still hidden", bpy.context.mode == "OBJECT" and
+          [p.hide for p in ob.data.polygons] == hide, bpy.context.mode)
 
     # ------------------------------------------------------------------------------------------ coexistence
     if paid_installed:

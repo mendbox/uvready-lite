@@ -38,6 +38,22 @@ def _free_name(me, base):
     return "%s.%03d" % (base, i)
 
 
+HIDE_DOMAINS = ("vertices", "edges", "polygons")
+
+
+def _unhide(me):
+    """Hidden faces are not selected by the unwrap operators. Show everything; returns what to hide again."""
+    saved = []
+    for d in HIDE_DOMAINS:
+        coll = getattr(me, d)
+        a = np.zeros(len(coll), dtype=bool)
+        coll.foreach_get("hide", a)
+        if a.any():
+            coll.foreach_set("hide", np.zeros(len(a), dtype=bool))
+        saved.append(a)
+    return saved
+
+
 def run(context, progress=None):
     """Returns dict(done=[per object dict], messages=[str], islands, stretch_pct, label, flips).
     Objects other than meshes, meshes without faces, meshes over 200000 faces, library data and duplicates of one
@@ -74,7 +90,7 @@ def run(context, progress=None):
         targets = [keep]
         msgs.append("Lite unwraps one object per click: %s. Not unwrapped: %s. The full version unwraps all selected "
                     "objects at once." % (keep.name, ", ".join(others)))
-    done = []
+    done, hidden = [], []
     try:
         for n, ob in enumerate(targets):
             if progress:
@@ -88,9 +104,24 @@ def run(context, progress=None):
                 msgs.append("%s has %d UV maps already: the active one was replaced." % (ob.name, const.MAX_UV_MAPS))
             else:
                 name = _free_name(me, const.UV_NAME)
+            render = next((l.name for l in me.uv_layers if l.active_render), None)
+            hidden.append((me, _unhide(me)))
             st = autouv.auto_uv(ob, tex=2048, gap_px=4, uv_name=name, pack=True)
+            if render:
+                me.uv_layers[render].active_render = True      # textures keep rendering with the map they were made for
+                if render != name:
+                    msgs.append('%s still renders with "%s". To use the new map, click the camera icon next to "%s".'
+                                % (ob.name, render, name))
             done.append(dict(ob=ob, uv=name, stats=st))
     finally:
+        if context.mode != 'OBJECT':
+            try:
+                bpy.ops.object.mode_set(mode='OBJECT')
+            except RuntimeError as ex:               # the restores below must still run
+                print("UVReady Lite: could not return to Object Mode: %s" % ex)
+        for me, saved in hidden:
+            for domain, flags in zip(HIDE_DOMAINS, saved):
+                getattr(me, domain).foreach_set("hide", flags)
         for o in context.selected_objects:
             o.select_set(False)
         for o in sel:

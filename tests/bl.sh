@@ -9,7 +9,7 @@ HERE=${0:A:h}
 case $1 in
   42) BL=$HOME/Applications/blender-versions/Blender-4.2.23.app/Contents/MacOS/Blender ;;
   45) BL=$HOME/Applications/blender-versions/Blender-4.5.14.app/Contents/MacOS/Blender ;;
-  52) BL=/Applications/Blender.app/Contents/MacOS/Blender ;;
+  52) BL=$HOME/Applications/blender-versions/Blender-5.2.5.app/Contents/MacOS/Blender ;;
   *) echo "version must be 42, 45 or 52" >&2; exit 2 ;;
 esac
 U="$HERE/profiles/$2"; shift 2

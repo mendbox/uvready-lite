@@ -57,6 +57,7 @@ UVReady Lite is a free, open-source Blender add-on that unwraps a mesh with one 
 | Margin and texture size | 4 px on 2048 | 0-64 px on 512-8192 |
 | Rotate islands to axes (straight packing for hard-surface) | - | yes |
 | Replace the active UV map instead of adding one | - | yes |
+| One shared sheet (atlas), keep your seam marks, fix flipped normals | - | yes |
 | Face limit per object | 200,000 | adjustable up to 2,000,000 |
 | Windows, macOS, Linux | yes | yes |
 
@@ -65,7 +66,7 @@ UVReady Lite is a free, open-source Blender add-on that unwraps a mesh with one 
 
 ## Install (Blender 4.2 and newer)
 
-1. Download `uvready_lite-1.0.0.zip` from [Releases](https://github.com/mendbox/uvready-lite/releases/latest). **Do not unzip it.** Safari on macOS unzips downloads automatically: turn off "Open safe files after downloading" in Safari settings, or use another browser.
+1. Download the .zip file from [Releases](https://github.com/mendbox/uvready-lite/releases/latest). **Do not unzip it.** Safari on macOS unzips downloads automatically: turn off "Open safe files after downloading" in Safari settings, or use another browser.
 2. **Edit > Preferences > Get Extensions**, arrow menu at the top right, **Install from Disk**, pick the zip.
 3. Select your mesh in Object Mode, press `N`, open the **UVReady Lite** tab, press **Auto UV**.
 
@@ -78,7 +79,7 @@ Works on Windows, macOS and Linux. Pure Python, no compiled parts. Tested headle
 ## What it does NOT do
 
 - Auto seams overwrite the seams you already marked on the object (UV maps are kept, seams are not).
-- It runs inside Blender and blocks it while it works: about 15 seconds for 150,000 triangles. Meshes over 200,000 faces are skipped; decimate them first.
+- It runs inside Blender and blocks it while it works: about 18-25 seconds for 150,000 triangles. Meshes over 200,000 faces are skipped; decimate them first.
 - A mesh made of hundreds of separate pieces gives hundreds of islands. Round parts (tori, hoops) come out as arcs.
 - No UDIM, no symmetry, no manual seam editing. Each object gets its own 0-1 UV square (no shared atlas).
 
